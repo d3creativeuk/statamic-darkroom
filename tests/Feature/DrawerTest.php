@@ -40,10 +40,25 @@ class DrawerTest extends TestCase
             ->assertJsonPath('retentionHours', null)
             ->assertJsonPath('urls.batches', cp_route('darkroom.batches.store'))
             ->assertJsonPath('urls.references', cp_route('darkroom.references.store'))
-            // Where to save comes from the field, so there is nothing to choose.
-            ->assertJsonMissingPath('containers')
+            ->assertJsonPath('urls.folders', cp_route('darkroom.folders', '__container__'))
+            // The page's remembered place to save is not the field's.
             ->assertJsonMissingPath('defaults.container')
             ->assertJsonMissingPath('defaults.folder');
+    }
+
+    #[Test]
+    public function the_folder_picker_offers_only_the_fields_container()
+    {
+        $this->container('assets');
+        $this->container('archive');
+        $this->actingAs($this->superUser());
+
+        $this->drawer('archive')
+            ->assertOk()
+            ->assertJsonCount(1, 'containers')
+            ->assertJsonPath('containers.0.handle', 'archive')
+            // A folder picker: nothing is uploaded from it.
+            ->assertJsonPath('containers.0.browser.can_upload', false);
     }
 
     #[Test]

@@ -57,6 +57,13 @@ class DarkroomController extends CpController
         return response()->json([
             ...$this->composer($models, $instructions, $batches),
             'container' => ['handle' => $container->handle(), 'title' => $container->title()],
+            // The folder picker, for a field that lets images go anywhere in
+            // its container. Only that container: an image elsewhere could
+            // not go in the field.
+            'containers' => array_values(array_filter(
+                $destinations->forFrontend($user),
+                fn ($destination) => $destination['handle'] === $container->handle(),
+            )),
             'pickContainers' => $destinations->forPicking($user),
             // Unsaved images from the Darkroom page, or from an earlier visit
             // to this drawer, are paid for and can go into the field as well.
@@ -64,6 +71,7 @@ class DarkroomController extends CpController
             'urls' => [
                 'batches' => cp_route('darkroom.batches.store'),
                 'references' => cp_route('darkroom.references.store'),
+                'folders' => cp_route('darkroom.folders', '__container__'),
                 'page' => cp_route('darkroom.index'),
             ],
         ]);

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { Alert, Button, Card, Description, Field, Select, Stack, Textarea } from '@statamic/cms/ui';
 import ControlsBar from './ControlsBar.vue';
+import FolderPicker from './FolderPicker.vue';
 import ReferenceImages from './ReferenceImages.vue';
 import ReferencePicker from './ReferencePicker.vue';
 import ResultsGrid from './ResultsGrid.vue';
@@ -74,6 +75,17 @@ const folder = computed(() => String(vm?.folder ?? props.field.config?.folder ??
 
 const where = computed(() => [container.title, ...folder.value.split('/').filter(Boolean)].join(' / '));
 
+// As core's Assets field decides it: a field restricted to its folder, or
+// using a folder named after the entry, only ever looks in that folder, so
+// images go straight there. Any other field lets them go anywhere in its
+// container, chosen in the same folder picker as the Darkroom page.
+const restricted = computed(() => !!(vm?.restrictNavigation ?? (props.field.config?.restrict || props.field.config?.dynamic)));
+const canPick = computed(() => !restricted.value && props.settings.containers?.length > 0);
+
+// The picker opens where the last image from this drawer went, or the
+// field's own folder the first time.
+const picker = reactive({ open: false, item: null, draft: null, folder: null });
+
 // Images being saved for the field, by their save URL. A field that holds one
 // image has it replaced; any other takes images until it is full.
 const incoming = reactive(new Set());
@@ -81,9 +93,11 @@ const incoming = reactive(new Set());
 const room = computed(() => (maxFiles === Infinity ? Infinity : maxFiles - currentIds().length - incoming.size));
 const canAdd = computed(() => maxFiles === 1 || room.value > 0);
 
-const saveText = computed(() =>
-    maxFiles === 1 && currentIds().length ? __('Replace image in field') : __('Add to field'),
-);
+const saveText = computed(() => {
+    const text = maxFiles === 1 && currentIds().length ? __('Replace image in field') : __('Add to field');
+
+    return canPick.value ? `${text}…` : text;
+});
 
 const fullNote = computed(() => {
     if (canAdd.value) {
@@ -228,16 +242,34 @@ async function act(action, ...args) {
     }
 }
 
-async function use(item, draft) {
+function use(item, draft) {
     if (!canAdd.value) {
         return;
     }
 
+    if (!canPick.value) {
+        store(item, draft, folder.value);
+
+        return;
+    }
+
+    Object.assign(picker, { open: true, item, draft });
+}
+
+function picked({ folder: chosen }) {
+    const { item, draft } = picker;
+
+    Object.assign(picker, { open: false, item: null, draft: null, folder: chosen });
+
+    store(item, draft, chosen);
+}
+
+async function store(item, draft, target) {
     incoming.add(item.urls.save);
     acting.value = true;
 
     try {
-        await save(item, { ...draft, container: container.handle, folder: folder.value });
+        await save(item, { ...draft, container: container.handle, folder: target });
 
         // A field that holds one image is done with the drawer once it has
         // been chosen. The image arrives in the field when the save finishes.
@@ -349,7 +381,11 @@ function closed() {
             />
 
             <Description class="dr-drawer-where">
-                {{ __('Images are saved to :where and added to :field.', { where, field: fieldName }) }}
+                {{
+                    canPick
+                        ? __('Images are added to :field. You choose where in :container they are saved.', { field: fieldName, container: container.title })
+                        : __('Images are saved to :where and added to :field.', { where, field: fieldName })
+                }}
                 <a :href="settings.urls.page" target="_blank" rel="noopener" class="dr-drawer-link">
                     {{ __('Open Darkroom') }}
                 </a>
@@ -427,6 +463,16 @@ function closed() {
             />
         </div>
     </Stack>
+
+    <FolderPicker
+        v-if="canPick"
+        v-model:open="picker.open"
+        :containers="settings.containers"
+        :container="container.handle"
+        :folder="picker.folder ?? folder"
+        :folders-url="settings.urls.folders"
+        @choose="picked"
+    />
 
     <ReferencePicker
         v-model:open="referencePicking"
