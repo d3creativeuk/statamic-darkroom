@@ -659,10 +659,9 @@ async function sendRound(changes) {
     }
 }
 
-// Saving from the feed uses the image's suggested filename; the card in the
-// working area is there for choosing a name and writing alt text first.
-function saveRound(round) {
-    chooseFolder([[round.item, { filename: round.item.filename, alt: '', file_type: round.batch.fileType }]]);
+// The round's card has the filename, file type and alt text to save with.
+function saveRound(round, draft) {
+    chooseFolder([[round.item, draft]]);
 }
 
 async function confirmUpscale(choice) {
@@ -1081,7 +1080,9 @@ const suggestedPromptName = computed(() => form.prompt.trim().split(/\s+/).slice
             :loading="revisions.state.loading"
             :busy="full || submitting || acting || revisions.busy.value"
             :preferred="defaults.model"
+            :file-types="fileTypes"
             @send="sendRound"
+            @spent="refreshUsage"
             @choose="revisions.choose"
             @save="saveRound"
             @discard="(round) => act(discard, round.item)"

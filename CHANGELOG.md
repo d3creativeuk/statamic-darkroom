@@ -14,6 +14,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - **Nano Banana 3** (`gemini-nano-banana-3`), released by Google on 8 December 2026. It costs the same as Nano Banana 2.1 ($0.0336 at 1K, $0.0504 at 2K, $0.113 at 4K, about $0.0017 per image sent with the prompt), takes the tall and panoramic ratios, honours system instructions and remembers earlier revision rounds. It is now the default model and first in the menu, and costs less than half of Nano Banana Pro at 2K. Anyone who has used Darkroom before keeps the model they last chose in their browser. Upscaling suggests it first too: on a test menu with type down to 12px it matched Nano Banana Pro character for character at about 60% of the price. Set `upscale.model` to suggest another model. Its pixel sizes differ from the other models' and were measured at every ratio and size. 0.5K is not offered (it returns and bills a 1K image), and neither is its new 8K size yet. Sites that have published the config need to copy its entry into their `models` to see it.
 - **Spend counts the model's thinking.** Google bills every image for the tokens the model spends thinking, at its text rate ($12 per million on Nano Banana Pro, $7.50 on Nano Banana 3 and 2.1, $3 on Nano Banana 2, $1.50 on Lite). On Nano Banana 3 that is about half a cent for a new image, 15% on top of a 1K one, and about 3 cents for a 2K upscale. Each image's own count is now priced and included in Spend; hover over a price to see it. The estimate beside Generate and the Upscale price are still the list price, because the amount varies from image to image, and both now say thinking is billed on top. A published config without `thinking_per_million` uses the shipped rates. Earlier Spend entries are unchanged.
 
+### Fixed
+
+- **Revise rounds can be named and given alt text before saving.** **Save…** in the Revise panel went straight to the folder picker with the suggested filename and no alt text. It now opens the filename, file type and alt text under the round, with **Write** to suggest the alt text, as on an image's card.
+
 ## [1.4.1] - 2026-12-09
 
 ### Changed

@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { Button, ErrorMessage, Input, Select } from '@statamic/cms/ui';
-import { fileSize, slugify } from '../composables/format.js';
+import { Button, ErrorMessage } from '@statamic/cms/ui';
+import SaveFields from './SaveFields.vue';
+import { fileSize } from '../composables/format.js';
 
 const props = defineProps({
     item: { type: Object, required: true },
@@ -107,47 +108,16 @@ const keepNote = computed(() => {
             <template v-if="item.status === 'complete' || item.status === 'saving'">
                 <p class="dr-card-meta">{{ details }}</p>
 
-                <div class="dr-card-name">
-                    <!-- Made URL-safe as it is typed or pasted, the way it will be saved. -->
-                    <Input
-                        :model-value="filename"
-                        size="sm"
-                        :aria-label="__('Filename')"
-                        :placeholder="__('Filename')"
-                        :disabled="item.status === 'saving'"
-                        maxlength="120"
-                        @update:model-value="(value) => (filename = slugify(value))"
-                        @focusout="filename = slugify(filename, { trim: true })"
-                    />
-                    <Select
-                        v-model="fileType"
-                        class="dr-card-type"
-                        size="sm"
-                        :options="fileTypes"
-                        :aria-label="__('File type')"
-                        :disabled="item.status === 'saving'"
-                    />
-                </div>
-
-                <div class="dr-card-alt">
-                    <Input
-                        v-model="alt"
-                        size="sm"
-                        :aria-label="__('Alt text')"
-                        :placeholder="__('Alt text')"
-                        :disabled="item.status === 'saving' || writingAlt"
-                        maxlength="500"
-                    />
-                    <Button
-                        size="sm"
-                        icon="ai-sparks"
-                        :loading="writingAlt"
-                        :disabled="item.status === 'saving' || busy"
-                        @click="emit('alt')"
-                    >
-                        {{ alt ? __('Rewrite') : __('Write') }}
-                    </Button>
-                </div>
+                <SaveFields
+                    v-model:filename="filename"
+                    v-model:alt="alt"
+                    v-model:file-type="fileType"
+                    :file-types="fileTypes"
+                    :disabled="item.status === 'saving'"
+                    :busy="busy"
+                    :writing-alt="writingAlt"
+                    @alt="emit('alt')"
+                />
 
                 <ErrorMessage v-if="item.saveError" :text="item.saveError" />
 
@@ -293,30 +263,6 @@ const keepNote = computed(() => {
     font-size: 0.75rem;
     opacity: 0.65;
     font-variant-numeric: tabular-nums;
-}
-
-.dr-card-name {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.dr-card-name > :first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.dr-card-alt {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.dr-card-alt > :first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.dr-card-type {
-    flex: 0 0 6.5rem;
 }
 
 .dr-card-actions {

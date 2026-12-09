@@ -1,7 +1,9 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { Button } from '@statamic/cms/ui';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { Button, ErrorMessage } from '@statamic/cms/ui';
+import SaveFields from './SaveFields.vue';
 import { shortDate, usd } from '../composables/format.js';
+import { http } from '../composables/useHttp.js';
 
 /**
  * One card in the Revise panel's feed: what was asked, then what came back.
@@ -18,9 +20,10 @@ const props = defineProps({
     // Price of one image at this round's model and size, when the feed did not say.
     price: { type: Number, default: null },
     busy: { type: Boolean, default: false },
+    fileTypes: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['choose', 'save', 'discard', 'retry']);
+const emit = defineEmits(['choose', 'save', 'discard', 'retry', 'spent']);
 
 const waiting = computed(() => ['pending', 'generating'].includes(props.round.status));
 
@@ -60,6 +63,47 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => clearInterval(ticker));
+
+// Save… opens the filename, file type and alt text under the image, as on a
+// result card, before the folder is chosen. Kept here, by round, so it
+// survives the round being replaced by a fresh copy on every status check.
+const naming = ref(false);
+const draft = reactive({ filename: '', alt: '', file_type: null });
+const writingAlt = ref(false);
+
+function startSave() {
+    if (!draft.file_type) {
+        draft.filename = props.round.item?.filename ?? '';
+        draft.file_type = props.round.batch?.fileType ?? props.fileTypes[0]?.value ?? null;
+    }
+
+    naming.value = true;
+}
+
+// Once it is on its way, or gone, there is nothing left to name.
+watch(
+    () => props.round.status,
+    (status) => {
+        if (status !== 'complete') {
+            naming.value = false;
+        }
+    },
+);
+
+async function writeAlt() {
+    writingAlt.value = true;
+
+    try {
+        draft.alt = (await http('POST', props.round.item.urls.alt)).alt;
+
+        // A few hundredths of a cent, but spend all the same.
+        emit('spent');
+    } catch (e) {
+        Statamic.$toast.error(e.message);
+    } finally {
+        writingAlt.value = false;
+    }
+}
 </script>
 
 <template>
@@ -113,7 +157,7 @@ onBeforeUnmount(() => clearInterval(ticker));
                 <span v-if="current" class="dr-round-current">{{ __('Revising this') }}</span>
                 <Button v-else-if="round.target" size="xs" :disabled="busy" @click="emit('choose')">{{ __('Revise from this') }}</Button>
                 <template v-if="!label">
-                    <Button v-if="round.status === 'complete'" size="xs" :disabled="busy" @click="emit('save')">{{ __('Save…') }}</Button>
+                    <Button v-if="round.status === 'complete' && !naming" size="xs" :disabled="busy" @click="startSave">{{ __('Save…') }}</Button>
                     <span v-if="round.status === 'saved'" class="dr-round-saved">{{ __('Saved') }}</span>
                     <Button v-if="round.status === 'failed' && round.item?.error?.retryable" size="xs" icon="sync" :disabled="busy" @click="emit('retry')">
                         {{ __('Try again') }}
@@ -129,6 +173,27 @@ onBeforeUnmount(() => clearInterval(ticker));
                     </Button>
                 </template>
             </div>
+
+            <div v-if="naming" class="dr-round-save">
+                <SaveFields
+                    v-model:filename="draft.filename"
+                    v-model:alt="draft.alt"
+                    v-model:file-type="draft.file_type"
+                    :file-types="fileTypes"
+                    :busy="busy"
+                    :writing-alt="writingAlt"
+                    @alt="writeAlt"
+                />
+
+                <div class="dr-round-actions">
+                    <Button size="sm" variant="primary" :disabled="busy || writingAlt" @click="emit('save', { ...draft })">
+                        {{ __('Save to folder…') }}
+                    </Button>
+                    <Button size="sm" variant="ghost" @click="naming = false">{{ __('Cancel') }}</Button>
+                </div>
+            </div>
+
+            <ErrorMessage v-if="round.item?.saveError" :text="round.item.saveError" />
         </div>
 
         <slot name="next" />
@@ -268,6 +333,14 @@ onBeforeUnmount(() => clearInterval(ticker));
     flex-wrap: wrap;
     align-items: center;
     gap: 0.375rem;
+}
+
+.dr-round-save {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 36rem;
+    padding-top: 0.25rem;
 }
 
 .dr-round-current,

@@ -26,9 +26,10 @@ const props = defineProps({
     preferred: { type: String, default: null },
     // Most notes one round can carry, as the server allows.
     max: { type: Number, default: 10 },
+    fileTypes: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['send', 'choose', 'save', 'discard', 'retry']);
+const emit = defineEmits(['send', 'choose', 'save', 'discard', 'retry', 'spent']);
 const open = defineModel('open', { type: Boolean, default: false });
 
 const notes = ref([]);
@@ -237,8 +238,10 @@ function send() {
                         :current="card.key === base.key"
                         :price="priceOf(card.round.model, card.round.quality)"
                         :busy="busy"
+                        :file-types="fileTypes"
                         @choose="emit('choose', card.key === 'origin' ? 'origin' : card.round)"
-                        @save="emit('save', card.round)"
+                        @save="(draft) => emit('save', card.round, draft)"
+                        @spent="emit('spent')"
                         @discard="emit('discard', card.round)"
                         @retry="emit('retry', card.round)"
                     >
