@@ -445,8 +445,8 @@ class ReferenceTest extends TestCase
 
         $this->generate(['references' => $ids])->assertCreated();
 
-        // 2K on Pro, plus three input images at $0.0011.
-        $this->assertSame(0.1373, app(UsageLog::class)->entries('2026-10')[0]['price']);
+        // 2K on Pro, plus three input images at $0.0011 and its thinking.
+        $this->assertSame(round(0.1373 + 0.001488, 6), app(UsageLog::class)->entries('2026-10')[0]['price']);
     }
 
     #[Test]

@@ -107,6 +107,40 @@ class ModelRegistry
     }
 
     /**
+     * Google's "text and thinking" output rate in USD per million tokens. A
+     * config published before this setting existed falls back to the shipped
+     * rate, as inputImagePrice() does. 0 for a model Darkroom does not ship.
+     */
+    public function thinkingPerMillion(string $id): float
+    {
+        $rate = $this->config['models'][$id]['thinking_per_million']
+            ?? self::shipped()['models'][$id]['thinking_per_million']
+            ?? null;
+
+        return is_numeric($rate) ? (float) $rate : 0.0;
+    }
+
+    /**
+     * What the thinking behind one image cost, from the count in its response.
+     */
+    public function thinkingCost(string $id, int $tokens): float
+    {
+        return round(max(0, $tokens) * $this->thinkingPerMillion($id) / 1_000_000, 6);
+    }
+
+    /**
+     * What Google charged for one image once it came back: its list price,
+     * each image sent with the prompt, and the thinking the response
+     * reported. Null when the size has no price, as priceWithInputs() is.
+     */
+    public function charged(string $id, string $quality, int $inputImages, int $thoughtTokens): ?float
+    {
+        $price = $this->priceWithInputs($id, $quality, $inputImages);
+
+        return $price === null ? null : round($price + $this->thinkingCost($id, $thoughtTokens), 6);
+    }
+
+    /**
      * The config file as Darkroom ships it.
      *
      * @return array<string, mixed>

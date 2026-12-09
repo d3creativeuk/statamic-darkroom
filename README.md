@@ -52,7 +52,7 @@ The **Spend** tab shows each user only the images they generated. To let someone
 | Batch size | 1 to 4 images from the same prompt. Always starts at 1 |
 | Reference images | Up to 14 images for the model to work from: a style, a product, a person. Optional |
 
-The estimated cost is shown next to the Generate button before you spend anything.
+The estimated cost is shown next to the Generate button before you spend anything. It is the list price of the images and anything sent with them. The model's thinking is billed on top, usually under a cent an image; it varies too much to estimate, so it is counted in Spend instead (see [Prices](#prices)).
 
 You don't have to wait for one generation to finish before starting the next. Once a prompt is sent the box clears, ready for the next one; the prompt it sent is shown above its images, and your settings and reference images stay as they were. Write the next prompt and press Generate again, and the new images appear above the ones still on their way. Up to three generations can run at once per person, counting upscales and revision rounds; at that point the button waits until one finishes. Sites can change the number with `batch.max_in_flight`.
 
@@ -152,7 +152,7 @@ The **Spend** tab shows an estimated total for each month, broken down by model,
 
 Each user sees only their own images, unless they have the permission to see everyone's (see [Permissions](#permissions)). Images made with `darkroom:smoke` belong to no user, so only people who can see everyone's spend see those.
 
-Google charges when an image is generated, so every image it returns is counted, including upscales and ones you went on to discard. Images that failed are not counted. Each is recorded at the list price in your config at the time, including any images sent with the prompt.
+Google charges when an image is generated, so every image it returns is counted, including upscales and ones you went on to discard. Images that failed are not counted. Each is recorded at the list price in your config at the time, including any images sent with the prompt, plus the thinking Google reported for that image. Hover over a price to see the thinking in it. Images generated before Darkroom 1.5 were recorded without their thinking.
 
 These are estimates in US dollars. Your Google invoice is the real figure: it also counts the small number of text tokens in each request, and prices can change before the config is updated.
 
@@ -193,6 +193,8 @@ Each image sent with the prompt is billed as well: a reference image, or the ima
 
 Nano Banana 3 can also make 8K images, at $0.3402 each. Darkroom does not offer that size yet: an 8K image is about 67 megapixels, and saving, previews and PNG conversion have not been checked with images that large.
 
+Every image is also billed for the model's thinking before it draws, at Google's text and thinking rate per million tokens: $12 on Nano Banana Pro, $7.50 on Nano Banana 3 and 2.1, $3 on Nano Banana 2 and $1.50 on Lite. How much a model thinks varies from image to image. Nano Banana 3 used between 360 and 1,256 tokens in testing, typically about 690, which is about half a cent: 15% on top of a 1K image, 10% at 2K and 5% at 4K. Google returns the count with each image, so Spend includes the real figure. The estimate beside Generate leaves it out and says so.
+
 A batch costs the price of one image, plus its reference images, multiplied by the batch size. An upscale costs the price of one image at the size you upscale to, plus the image it is given. The figure shown in the Control Panel is an estimate from these numbers, not a bill.
 
 ## Configuration
@@ -209,7 +211,7 @@ A published config keeps its own `models` list, which replaces the shipped one w
 |---|---|---|
 | `api_key` | `GEMINI_API_KEY` | Your Google API key |
 | `default_model` | `gemini-3-pro-image` | The model selected on first visit. Also `DARKROOM_MODEL` |
-| `models` | five models | Each model's label, description, qualities with prices, the price of an image sent with the prompt, aspect ratios and how it takes a system instruction. Add or retire a model here |
+| `models` | five models | Each model's label, description, qualities with prices, the price of an image sent with the prompt, the thinking rate per million tokens, aspect ratios and how it takes a system instruction. Add or retire a model here |
 | `batch.max` | `4` | Largest batch allowed |
 | `batch.max_in_flight` | `3` | How many generations one person can have running at once. Each keeps a PHP worker busy until Google answers (see [How generation runs](#how-generation-runs)). `1` allows one at a time. Also `DARKROOM_MAX_IN_FLIGHT` |
 | `defaults` | 16:9, 2K, JPEG | What the form starts with, including a default container and folder |

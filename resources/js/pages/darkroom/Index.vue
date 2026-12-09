@@ -276,7 +276,16 @@ const price = computed(() => model.value.qualities.find((quality) => quality.val
 // Google bills each image sent with the prompt too, once per image generated.
 const referenceCount = computed(() => references.list.value.length);
 
+// The model's thinking is billed on top. How much varies from image to
+// image, so it is left out of the estimate and counted in Spend from what
+// Google reports.
 const costNote = computed(() => {
+    const note = listPriceNote.value;
+
+    return note === null ? null : `${note} ${__('Thinking is billed on top, usually under a cent an image, and shows in Spend.')}`;
+});
+
+const listPriceNote = computed(() => {
     if (price.value === null) {
         return null;
     }

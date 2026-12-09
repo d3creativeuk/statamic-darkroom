@@ -104,6 +104,36 @@ class ModelRegistryTest extends TestCase
     }
 
     #[Test]
+    public function thinking_is_priced_per_million_tokens_on_top_of_the_image()
+    {
+        $registry = $this->registry();
+
+        // Google's "text and thinking" output rates.
+        $this->assertSame(12.0, $registry->thinkingPerMillion('gemini-3-pro-image'));
+        $this->assertSame(7.5, $registry->thinkingPerMillion('gemini-nano-banana-3'));
+        $this->assertSame(7.5, $registry->thinkingPerMillion('gemini-nano-banana-2.1'));
+        $this->assertSame(3.0, $registry->thinkingPerMillion('gemini-3.1-flash-image'));
+        $this->assertSame(1.5, $registry->thinkingPerMillion('gemini-3.1-flash-lite-image'));
+        $this->assertSame(0.0, $registry->thinkingPerMillion('unknown'));
+
+        // A typical Nano Banana 3 image thought for about 690 tokens.
+        $this->assertSame(0.005175, $registry->thinkingCost('gemini-nano-banana-3', 690));
+        $this->assertSame(0.0, $registry->thinkingCost('gemini-nano-banana-3', 0));
+
+        $this->assertSame(round(0.0336 + 0.00168 + 0.005175, 6), $registry->charged('gemini-nano-banana-3', '1K', 1, 690));
+        $this->assertNull($registry->charged('gemini-nano-banana-3', '512', 0, 690));
+    }
+
+    #[Test]
+    public function a_config_published_before_thinking_was_priced_gets_the_shipped_rate()
+    {
+        $models = (require __DIR__.'/../../config/statamic-darkroom.php')['models'];
+        unset($models['gemini-3-pro-image']['thinking_per_million']);
+
+        $this->assertSame(12.0, $this->registry(['models' => $models])->thinkingPerMillion('gemini-3-pro-image'));
+    }
+
+    #[Test]
     public function each_model_has_a_description()
     {
         $registry = $this->registry();

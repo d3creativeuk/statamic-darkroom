@@ -79,7 +79,9 @@ class SmokeCommand extends Command
             'model_label' => $models->label($model),
             'quality' => $this->option('quality'),
             'aspect_ratio' => $this->option('ratio'),
-            'price' => $models->priceWithInputs($model, $this->option('quality'), count($references)),
+            'price' => $models->charged($model, $this->option('quality'), count($references), $result->thoughtTokens()),
+            'thinking_tokens' => $result->thoughtTokens(),
+            'thinking' => $models->thinkingCost($model, $result->thoughtTokens()),
             'prompt' => $this->argument('prompt'),
         ]);
 
@@ -96,6 +98,7 @@ class SmokeCommand extends Command
             ['Bytes', number_format(strlen($result->binary))],
             ['Input images', count($references)],
             ['Input image tokens', $result->meta['input_image_tokens'] ?? '-'],
+            ['Thinking tokens', $result->thoughtTokens()],
             ['Seconds', round(microtime(true) - $started, 1)],
             ['Saved to', $disk->path($path)],
         ]);

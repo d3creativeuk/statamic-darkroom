@@ -46,11 +46,33 @@ class UsageTest extends TestCase
         $this->assertSame('Nano Banana Pro', $entries[0]['model_label']);
         $this->assertSame('4K', $entries[0]['quality']);
         $this->assertSame('4:3', $entries[0]['aspect_ratio']);
-        $this->assertSame(0.24, $entries[0]['price']);
+        // 4K on Pro, plus the 124 thinking tokens the response reports at
+        // $12 per million.
+        $this->assertSame(0.241488, $entries[0]['price']);
+        $this->assertSame(124, $entries[0]['thinking_tokens']);
+        $this->assertSame(0.001488, $entries[0]['thinking']);
         $this->assertSame('A lighthouse at dusk', $entries[0]['prompt']);
         $this->assertSame('super', $entries[0]['user']);
         $this->assertSame('cp', $entries[0]['source']);
         $this->assertSame(now()->getTimestamp(), $entries[0]['at']);
+    }
+
+    #[Test]
+    public function thinking_is_priced_from_the_count_each_endpoint_reports()
+    {
+        $this->travelTo('2026-09-30 12:00:00');
+        config()->set('statamic-darkroom.api', 'generate_content');
+
+        Http::fake(['*' => Http::response($this->generateContentResponse())]);
+
+        $this->generate(['quality' => '2K']);
+
+        $entry = $this->getJson(cp_route('darkroom.usage.show', '2026-09'))->json('entries.0');
+
+        // generateContent calls it thoughtsTokenCount: 154 at $12 per million.
+        $this->assertSame(154, $entry['thinking_tokens']);
+        $this->assertSame(0.001848, $entry['thinking']);
+        $this->assertSame(0.135848, $entry['price']);
     }
 
     #[Test]
@@ -71,7 +93,8 @@ class UsageTest extends TestCase
         $this->assertSame('2026-09', $month['month']);
         $this->assertSame('September 2026', $month['label']);
         $this->assertSame(2, $month['images']);
-        $this->assertSame(0.268, $month['total']);
+        // Two 1K images on Pro, each with its thinking.
+        $this->assertSame(round(2 * (0.134 + 0.001488), 4), $month['total']);
     }
 
     #[Test]
@@ -107,15 +130,18 @@ class UsageTest extends TestCase
         $this->assertSame(['2026-09', '2026-08'], array_column($months, 'month'));
 
         $this->assertSame(3, $months[0]['images']);
-        $this->assertSame(0.4412, $months[0]['total']);
+        // 2K and 4K on Pro and 1K on Nano Banana 2, each with 124 thinking
+        // tokens: $12 per million on Pro, $3 on Nano Banana 2.
+        $this->assertSame(round(0.134 + 0.24 + 0.0672 + 2 * 0.001488 + 0.000372, 4), $months[0]['total']);
         $this->assertFalse($months[0]['unpriced']);
         $this->assertSame([
-            ['label' => 'Nano Banana Pro', 'images' => 2, 'total' => 0.374],
-            ['label' => 'Nano Banana 2', 'images' => 1, 'total' => 0.0672],
+            ['label' => 'Nano Banana Pro', 'images' => 2, 'total' => round(0.374 + 2 * 0.001488, 4)],
+            ['label' => 'Nano Banana 2', 'images' => 1, 'total' => round(0.0672 + 0.000372, 4)],
         ], $months[0]['models']);
 
+        // Two 1K images on Lite, whose thinking is $1.50 per million.
         $this->assertSame(2, $months[1]['images']);
-        $this->assertSame(0.0672, $months[1]['total']);
+        $this->assertSame(round(2 * (0.0336 + 0.000186), 4), $months[1]['total']);
     }
 
     #[Test]

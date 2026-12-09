@@ -165,7 +165,9 @@ class RevisionTest extends TestCase
 
         $this->assertSame('revise', $entry['kind']);
         // The image plus the one it was revised from, which Google bills as input.
-        $this->assertSame(0.1351, $entry['price']);
+        // Plus the thinking its response reports.
+        $this->assertSame(round(0.1351 + $entry['thinking'], 6), $entry['price']);
+        $this->assertGreaterThan(0, $entry['thinking']);
         $this->assertSame('Revise: A young woman looking at her phone', $entry['prompt']);
     }
 

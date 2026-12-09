@@ -177,7 +177,9 @@ class GenerateBatch
                 'model_label' => $models->label($batch['model']),
                 'quality' => $batch['quality'],
                 'aspect_ratio' => $batch['aspect_ratio'],
-                'price' => $models->priceWithInputs($batch['model'], $batch['quality'], $inputImages),
+                'price' => $models->charged($batch['model'], $batch['quality'], $inputImages, $payload->thoughtTokens()),
+                'thinking_tokens' => $payload->thoughtTokens(),
+                'thinking' => $models->thinkingCost($batch['model'], $payload->thoughtTokens()),
                 'prompt' => ($upscaling ? 'Upscale: ' : ($revising ? 'Revise: ' : '')).$batch['prompt'],
             ]);
 

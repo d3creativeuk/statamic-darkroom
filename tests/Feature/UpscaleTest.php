@@ -257,10 +257,11 @@ class UpscaleTest extends TestCase
         $this->assertCount(2, $entries);
         $this->assertSame('upscale', $entries[0]['kind']);
         // The 4K image plus the source sent with it, which Google bills as input.
-        $this->assertSame(0.2411, $entries[0]['price']);
+        // And the thinking, 124 tokens at $12 per million.
+        $this->assertSame(round(0.2411 + 0.001488, 6), $entries[0]['price']);
         $this->assertSame('Upscale: A lighthouse at dusk', $entries[0]['prompt']);
         $this->assertSame('generate', $entries[1]['kind']);
-        $this->assertSame(0.045, $entries[1]['price']);
+        $this->assertSame(round(0.045 + 0.000372, 6), $entries[1]['price']);
     }
 
     #[Test]

@@ -17,6 +17,16 @@ final readonly class ImageResult
         public ?string $interaction = null,
     ) {}
 
+    /**
+     * Tokens the model spent thinking before it drew, which Google bills at
+     * its text rate on top of the image. Interactions and generateContent
+     * name the count differently; 0 when the response has none.
+     */
+    public function thoughtTokens(): int
+    {
+        return (int) ($this->meta['total_thought_tokens'] ?? $this->meta['thoughtsTokenCount'] ?? 0);
+    }
+
     public function extension(): string
     {
         return match ($this->mimeType) {

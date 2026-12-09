@@ -144,6 +144,14 @@ return [
     | each model's input rate. It is added to estimates and to Spend. A config
     | published before this setting existed gets the shipped price.
     |
+    | "thinking_per_million" is Google's "text and thinking" output rate in USD
+    | per million tokens, unlike the per-image prices above. Every image also
+    | bills the model's thinking, and how much varies from image to image
+    | (Nano Banana 3 used 360 to 1,256 tokens, about half a cent), so it is
+    | priced from the count in each response and added to Spend, never to
+    | the estimate. A config published before this setting existed gets the
+    | shipped rate.
+    |
     | "512" is the 0.5K size, for quick drafts. The API accepts it on every
     | model, but only Nano Banana 2 and 2.1 charge less for it. Pro and Lite
     | bill it as 1K and were no faster at it (Pro about 20s, Lite about 3s at
@@ -166,6 +174,7 @@ return [
             'description' => 'State-of-the-art image generation and editing model.',
             'qualities' => ['1K' => 0.134, '2K' => 0.134, '4K' => 0.24],
             'input_image_price' => 0.0011,
+            'thinking_per_million' => 12.00,
             'aspect_ratios' => $aspectRatios,
             'system_instruction' => 'native',
             'dimensions' => $dimensions,
@@ -176,6 +185,7 @@ return [
             'description' => 'Image generation and editing model with native alpha transparency, layer decomposition, and object segmentation.',
             'qualities' => ['1K' => 0.0336, '2K' => 0.0504, '4K' => 0.113],
             'input_image_price' => 0.00168,
+            'thinking_per_million' => 7.50,
             'aspect_ratios' => [...$aspectRatios, ...$panoramicRatios],
             'system_instruction' => 'native',
             'dimensions' => $nanoBanana3Dimensions,
@@ -186,6 +196,7 @@ return [
             'description' => 'High-efficiency image generation and editing model with improved visual quality, typography, and multi-turn consistency.',
             'qualities' => ['512' => 0.0224, '1K' => 0.0336, '2K' => 0.0504, '4K' => 0.113],
             'input_image_price' => 0.00168,
+            'thinking_per_million' => 7.50,
             'aspect_ratios' => [...$aspectRatios, ...$panoramicRatios],
             'system_instruction' => 'native',
             'dimensions' => $dimensions,
@@ -196,6 +207,7 @@ return [
             'description' => 'Pro-level visual intelligence with Flash-speed efficiency and reality-grounded generation capabilities.',
             'qualities' => ['512' => 0.045, '1K' => 0.0672, '2K' => 0.101, '4K' => 0.151],
             'input_image_price' => 0.00056,
+            'thinking_per_million' => 3.00,
             'aspect_ratios' => $aspectRatios,
             'system_instruction' => 'native',
             'dimensions' => $dimensions,
@@ -206,6 +218,7 @@ return [
             'description' => 'Our smallest and most cost effective image generation and editing model, built for at scale usage.',
             'qualities' => ['1K' => 0.0336],
             'input_image_price' => 0.00028,
+            'thinking_per_million' => 1.50,
             'aspect_ratios' => $aspectRatios,
             'system_instruction' => 'prepend',
             'dimensions' => $dimensions,

@@ -103,7 +103,7 @@ class AltTextTest extends TestCase
 
         $this->assertSame(1, $month['images']);
         $this->assertSame(1, $month['altTexts']);
-        $this->assertSame(round(0.134 + 0.000425, 4), $month['total']);
+        $this->assertSame(round(0.134 + 0.001488 + 0.000425, 4), $month['total']);
     }
 
     #[Test]
