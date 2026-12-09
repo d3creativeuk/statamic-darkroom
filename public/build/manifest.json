@@ -1,11 +1,11 @@
 {
   "resources/js/addon.js": {
-    "file": "assets/addon-5Yoz3JkR.js",
+    "file": "assets/addon-D2kdlw8b.js",
     "name": "addon",
     "src": "resources/js/addon.js",
     "isEntry": true,
     "css": [
-      "assets/addon-Co3_ph5p.css"
+      "assets/addon-Ddl14tjQ.css"
     ]
   }
 }

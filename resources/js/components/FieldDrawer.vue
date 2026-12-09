@@ -5,6 +5,7 @@ import ControlsBar from './ControlsBar.vue';
 import ReferenceImages from './ReferenceImages.vue';
 import ReferencePicker from './ReferencePicker.vue';
 import ResultsGrid from './ResultsGrid.vue';
+import { forgetDrawer, registerDrawer } from '../composables/fieldDrawers.js';
 import { escapeHtml } from '../composables/format.js';
 import { useComposer } from '../composables/useComposer.js';
 import { useGeneration, workingBatches } from '../composables/useGeneration.js';
@@ -296,7 +297,28 @@ watch(
     (waiting) => Statamic.$progress.loading(progressKey, waiting),
 );
 
-onBeforeUnmount(() => Statamic.$progress.loading(progressKey, false));
+// The field shows a spinner beside its Darkroom button while images are on
+// their way to it, and either button opens this drawer again rather than a
+// second one.
+const entry = reactive({
+    saving: 0,
+    show() {
+        stackClosed.value = false;
+        open.value = true;
+    },
+});
+
+registerDrawer(vm, entry);
+
+watch(
+    () => incoming.size,
+    (count) => (entry.saving = count),
+);
+
+onBeforeUnmount(() => {
+    Statamic.$progress.loading(progressKey, false);
+    forgetDrawer(vm, entry);
+});
 
 function finish() {
     if (stackClosed.value && incoming.size === 0) {
@@ -305,6 +327,11 @@ function finish() {
 }
 
 function closed() {
+    // Opened again while it was still sliding away.
+    if (open.value) {
+        return;
+    }
+
     stackClosed.value = true;
 
     finish();
