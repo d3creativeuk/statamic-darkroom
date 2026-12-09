@@ -79,6 +79,14 @@ A saved image remembers the names of its references, shown as **References (n)**
 
 **Save to folder…** opens Statamic's own asset browser in a panel, laid out like the drawer core uses when you pick an asset: the same search, folders, breadcrumbs and **Create Folder** as the Assets section. Go to the folder you want, or create one, then **Save here**. Core's search matches files only, so as you type, any folders whose names match are also offered above the results, including one you created a moment ago that is still empty; click one to go straight into it. **Save all** on a batch asks once and saves every unsaved image in it to the same place. The browser opens on wherever you saved last.
 
+### Generating from an entry
+
+Every Assets field has a **Generate with Darkroom** button (the sparkle in the field's header, also in its menu). It opens Darkroom in a drawer over the entry, so you never leave it and nothing you have typed is lost. The drawer has the prompt, reference images, system instruction, model, size, batch size and the same cost estimate as the Darkroom page. Saved prompts, upscaling, revising, History and Spend stay on the page; **Open Darkroom** at the top of the drawer opens it in a new tab.
+
+Each image has **Add to field** in place of **Save to folder…**. It saves the image into the field's own container and folder, including a dynamic folder named after the entry, then adds it to the field. A field that holds one image has it replaced (**Replace image in field**) and the drawer closes; any other field takes images until it is full. The image arrives in the field a moment later, once it is saved; you can close the drawer before then. It is saved like any other Darkroom image, so it shows in History and its cost in Spend. Images you don't use stay unsaved, and appear again next time you open the drawer or the Darkroom page.
+
+The button only appears for people who can use Darkroom and upload to the field's container, and only on fields that allow uploads. To leave it off a field, such as a logo or a document field, turn off **Darkroom** in the field's settings in the blueprint.
+
 ### Alt text
 
 **Write** next to the alt text box asks one of Google's text models to describe the image, using the same API key. It sees the image and the prompt that made it, and replies with one plain sentence in British English, under 125 characters, including any words in the image that matter. It takes a few seconds and costs a few hundredths of a cent. Edit the suggestion before saving if it needs it; **Rewrite** asks again.

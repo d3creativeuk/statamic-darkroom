@@ -11,6 +11,11 @@ const props = defineProps({
     retentionHours: { type: Number, default: null },
     canUpscale: { type: Boolean, default: false },
     canRevise: { type: Boolean, default: false },
+    // Passed on to each card: what its save button says, and whether it works.
+    saveText: { type: String, default: null },
+    canSave: { type: Boolean, default: true },
+    // Whether "Save all" is offered.
+    canSaveAll: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['save', 'save-all', 'retry', 'discard', 'discard-batch', 'upscale', 'revise', 'thread', 'spent']);
@@ -95,7 +100,7 @@ function saveAll() {
                 <Button v-if="batch.thread" size="sm" icon="history" @click="emit('thread')">
                     {{ __('Revisions (:n)', { n: batch.thread.depth }) }}
                 </Button>
-                <Button v-if="unsaved.length > 1" size="sm" :disabled="busy" @click="saveAll">
+                <Button v-if="canSaveAll && unsaved.length > 1" size="sm" :disabled="busy" @click="saveAll">
                     {{ __('Save all :n', { n: unsaved.length }) }}
                 </Button>
                 <Button size="sm" variant="ghost" :disabled="busy || active" @click="confirmingDiscard = true">
@@ -120,6 +125,8 @@ function saveAll() {
                     :can-upscale="canUpscale"
                     :can-revise="canRevise"
                     :writing-alt="!!writing[item.index]"
+                    :save-text="saveText"
+                    :can-save="canSave"
                     @alt="writeAlt(item)"
                     @upscale="emit('upscale', item)"
                     @revise="emit('revise', item)"

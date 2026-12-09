@@ -15,6 +15,11 @@ const props = defineProps({
     // Whether a new image can be started now, so it can be revised.
     canRevise: { type: Boolean, default: false },
     writingAlt: { type: Boolean, default: false },
+    // What the save button says, when it does something other than choose a
+    // folder (in the drawer, it adds the image to a field).
+    saveText: { type: String, default: null },
+    // False when the image has nowhere to go, such as a field that is full.
+    canSave: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['save', 'retry', 'discard', 'upscale', 'revise', 'alt']);
@@ -151,10 +156,10 @@ const keepNote = computed(() => {
                         size="sm"
                         variant="primary"
                         :loading="item.status === 'saving'"
-                        :disabled="busy"
+                        :disabled="busy || !canSave"
                         @click="emit('save')"
                     >
-                        {{ item.status === 'saving' ? __('Saving…') : __('Save to folder…') }}
+                        {{ item.status === 'saving' ? __('Saving…') : (saveText ?? __('Save to folder…')) }}
                     </Button>
                     <Button
                         v-if="item.status === 'complete' && canUpscale"

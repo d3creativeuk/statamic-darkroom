@@ -249,7 +249,7 @@ class PageTest extends TestCase
             }
         }
 
-        $this->assertCount(33, $buckets);
+        $this->assertCount(34, $buckets);
         $this->assertSame(array_values($buckets), array_values(array_unique($buckets)), 'Two routes share a throttle bucket.');
     }
 

@@ -5,6 +5,35 @@ const WAITING_ON_GOOGLE = ['pending', 'generating'];
 const IN_PROGRESS = [...WAITING_ON_GOOGLE, 'saving'];
 
 /**
+ * What belongs in a working area: one card per revision thread, its newest
+ * round that was not discarded or failed, and none once that round is saved
+ * (it is in History then). Everything else shows as it is, newest first.
+ */
+export function workingBatches(batches) {
+    const settled = new Set();
+
+    return [...batches]
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .filter((batch) => {
+            const thread = batch.thread?.id;
+
+            if (!thread) {
+                return true;
+            }
+
+            const status = batch.items[0]?.status;
+
+            if (settled.has(thread) || ['discarded', 'failed'].includes(status)) {
+                return false;
+            }
+
+            settled.add(thread);
+
+            return status !== 'saved';
+        });
+}
+
+/**
  * The batches on the page and everything that can be done to them.
  *
  * Generating and saving both finish on the server after the request has

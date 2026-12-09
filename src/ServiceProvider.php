@@ -26,6 +26,7 @@ use Statamic\Events\AssetDeleted;
 use Statamic\Events\AssetDeleting;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
+use Statamic\Fieldtypes\Assets\Assets;
 use Statamic\Providers\AddonServiceProvider;
 
 class ServiceProvider extends AddonServiceProvider
@@ -67,6 +68,16 @@ class ServiceProvider extends AddonServiceProvider
         // Deleting a saved revised image releases the steps kept for it.
         Event::listen(AssetDeleting::class, [ReleaseOnDelete::class, 'deleting']);
         Event::listen(AssetDeleted::class, [ReleaseOnDelete::class, 'deleted']);
+
+        // Every Assets field offers "Generate with Darkroom" in its menu. A
+        // blueprint can switch it off for one field, such as a logo or a
+        // document field where a generated image makes no sense.
+        Assets::appendConfigField('darkroom', [
+            'type' => 'toggle',
+            'display' => 'Darkroom',
+            'instructions' => 'Offer to generate an image with Darkroom from this field.',
+            'default' => true,
+        ]);
 
         Permission::extend(function () {
             Permission::group('darkroom', 'Darkroom', function () {

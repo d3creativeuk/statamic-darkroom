@@ -32,8 +32,9 @@ import Spend from '../../components/Spend.vue';
 import SystemInstructions from '../../components/SystemInstructions.vue';
 import Trash from '../../components/Trash.vue';
 import UpscaleDialog from '../../components/UpscaleDialog.vue';
-import { assetName, escapeHtml, qualityRank, usd, withInputImages } from '../../composables/format.js';
-import { useGeneration } from '../../composables/useGeneration.js';
+import { assetName, escapeHtml, qualityRank } from '../../composables/format.js';
+import { useComposer } from '../../composables/useComposer.js';
+import { useGeneration, workingBatches } from '../../composables/useGeneration.js';
 import { useSavedImages } from '../../composables/useSavedImages.js';
 import { useReferences } from '../../composables/useReferences.js';
 import { useRevisions } from '../../composables/useRevisions.js';
@@ -65,30 +66,24 @@ const props = defineProps({
     urls: { type: Object, required: true },
 });
 
-// The settings someone last used are worth keeping between visits. The prompt
-// and the batch size are not: batch size always starts at 1, so a reload can
-// never quietly multiply what the next click costs.
-const REMEMBERED = ['model', 'aspectRatio', 'quality', 'fileType', 'container', 'folder'];
-const STORAGE_KEY = 'darkroom.settings';
-
-function remembered() {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
-    } catch (e) {
-        return {};
-    }
-}
-
-const form = reactive({
-    prompt: '',
-    batchSize: 1,
-    instruction: props.defaults.instruction,
-    ...Object.fromEntries(REMEMBERED.map((key) => [key, props.defaults[key]])),
-    ...Object.fromEntries(Object.entries(remembered()).filter(([key]) => REMEMBERED.includes(key))),
-});
-
 const promptList = ref(props.prompts);
 const instructionList = ref(props.instructions);
+
+// Reference images for the next generation. Never remembered between visits,
+// like the prompt itself.
+const references = useReferences({ url: props.urls.references, limits: props.limits });
+const referencePicking = ref(false);
+
+const { form, model, reconcile, costNote } = useComposer({
+    models: props.models,
+    fileTypes: props.fileTypes,
+    defaults: props.defaults,
+    remember: ['model', 'aspectRatio', 'quality', 'fileType', 'container', 'folder'],
+    containers: props.containers,
+    instructions: () => instructionList.value,
+    referenceCount: computed(() => references.list.value.length),
+});
+
 const loadedPrompt = ref(null);
 const submitting = ref(false);
 const savingPrompt = ref(false);
@@ -211,97 +206,6 @@ const { batches, running, put, generate, upscale, revise, save, retry, discard, 
             refreshHistory();
         }
     },
-});
-
-const model = computed(() => props.models.find((candidate) => candidate.id === form.model) ?? props.models[0]);
-
-/**
- * Pull every setting back to something the chosen model and this site can
- * actually do. Runs on load, when the model changes and when a saved prompt
- * is loaded, since any of those can leave a value that no longer applies.
- */
-function reconcile() {
-    if (!props.models.some((candidate) => candidate.id === form.model)) {
-        form.model = props.defaults.model;
-    }
-
-    const qualities = model.value.qualities.map((quality) => quality.value);
-
-    if (!qualities.includes(form.quality)) {
-        form.quality = qualities.includes(props.defaults.quality) ? props.defaults.quality : qualities[0];
-    }
-
-    if (!model.value.aspectRatios.includes(form.aspectRatio)) {
-        form.aspectRatio = model.value.aspectRatios.includes(props.defaults.aspectRatio)
-            ? props.defaults.aspectRatio
-            : model.value.aspectRatios[0];
-    }
-
-    if (!props.fileTypes.some((type) => type.value === form.fileType)) {
-        form.fileType = props.defaults.fileType;
-    }
-
-    if (!props.containers.some((container) => container.handle === form.container)) {
-        form.container = props.defaults.container;
-        form.folder = props.defaults.folder;
-    }
-
-    if (form.instruction && !instructionList.value.some((instruction) => instruction.id === form.instruction)) {
-        form.instruction = null;
-    }
-}
-
-reconcile();
-
-watch(() => form.model, reconcile);
-
-watch(
-    () => REMEMBERED.map((key) => form[key]),
-    () => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(REMEMBERED.map((key) => [key, form[key]]))));
-        } catch (e) {
-            // Private browsing, or storage is full. Nothing depends on it.
-        }
-    },
-);
-
-// Reference images for the next generation. Never remembered between visits,
-// like the prompt itself.
-const references = useReferences({ url: props.urls.references, limits: props.limits });
-const referencePicking = ref(false);
-
-const price = computed(() => model.value.qualities.find((quality) => quality.value === form.quality)?.price ?? null);
-
-// Google bills each image sent with the prompt too, once per image generated.
-const referenceCount = computed(() => references.list.value.length);
-
-// The model's thinking is billed on top. How much varies from image to
-// image, so it is left out of the estimate and counted in Spend from what
-// Google reports.
-const costNote = computed(() => {
-    const note = listPriceNote.value;
-
-    return note === null ? null : `${note} ${__('Thinking is billed on top, usually under a cent for a new image, and shows in Spend.')}`;
-});
-
-const listPriceNote = computed(() => {
-    if (price.value === null) {
-        return null;
-    }
-
-    const total = usd(withInputImages(model.value, price.value, referenceCount.value) * form.batchSize);
-    const sent = referenceCount.value === 1 ? __('1 reference image') : __(':n reference images', { n: referenceCount.value });
-
-    if (referenceCount.value) {
-        return form.batchSize > 1
-            ? __('About :total USD for :n images, with :sent, at Google’s list price.', { total, n: form.batchSize, sent })
-            : __('About :total USD with :sent, at Google’s list price.', { total, sent });
-    }
-
-    return form.batchSize > 1
-        ? __('About :total USD for :n images at Google’s list price.', { total, n: form.batchSize })
-        : __('About :total USD at Google’s list price.', { total });
 });
 
 const ready = computed(() => props.configured && props.containers.length > 0);
@@ -638,32 +542,8 @@ function askToUpscale(source, target) {
 // The Revise panel and the thread of rounds it is working through.
 const revisions = useRevisions({ batches, put, revise, urls: props.urls });
 
-// The working area: one card per revision thread, its newest round that was
-// not discarded or failed, and none once that round is saved (it is in
-// History then). Everything else shows as it is, newest first.
-const working = computed(() => {
-    const settled = new Set();
-
-    return [...batches.value]
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .filter((batch) => {
-            const thread = batch.thread?.id;
-
-            if (!thread) {
-                return true;
-            }
-
-            const status = batch.items[0]?.status;
-
-            if (settled.has(thread) || ['discarded', 'failed'].includes(status)) {
-                return false;
-            }
-
-            settled.add(thread);
-
-            return status !== 'saved';
-        });
-});
+// The working area: one card per revision thread, and everything else as it is.
+const working = computed(() => workingBatches(batches.value));
 
 function imageBase(batch, item) {
     return {

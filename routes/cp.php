@@ -22,6 +22,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('can:use darkroom')->prefix('darkroom')->name('darkroom.')->group(function () {
     Route::get('/', [DarkroomController::class, 'index'])->name('index');
 
+    // The drawer opened from an Assets field in an entry.
+    Route::get('drawer', [DarkroomController::class, 'drawer'])
+        ->middleware('throttle:60,1,darkroom.drawer')
+        ->name('drawer');
+
     Route::post('batches', [BatchController::class, 'store'])
         ->middleware('throttle:20,1,darkroom.generate')
         ->name('batches.store');
