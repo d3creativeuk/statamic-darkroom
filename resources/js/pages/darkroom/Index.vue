@@ -1212,7 +1212,7 @@ const suggestedPromptName = computed(() => form.prompt.trim().split(/\s+/).slice
             v-model:open="upscaling.open"
             :models="models"
             :source="upscaling.source"
-            :preferred="defaults.model"
+            :preferred="defaults.upscaleModel ?? defaults.model"
             @confirm="confirmUpscale"
         />
     </div>

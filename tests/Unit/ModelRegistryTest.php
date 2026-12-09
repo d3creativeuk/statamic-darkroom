@@ -37,11 +37,12 @@ class ModelRegistryTest extends TestCase
     }
 
     #[Test]
-    public function nano_banana_pro_is_the_default_and_offers_three_qualities()
+    public function nano_banana_3_is_the_default_and_pro_offers_three_qualities()
     {
         $registry = $this->registry();
 
-        $this->assertSame('gemini-3-pro-image', $registry->defaultId());
+        $this->assertSame('gemini-nano-banana-3', $registry->defaultId());
+        $this->assertSame('gemini-nano-banana-3', $registry->ids()[0]);
         $this->assertSame(['1K', '2K', '4K'], $registry->qualities('gemini-3-pro-image'));
         $this->assertSame(['512', '1K', '2K', '4K'], $registry->qualities('gemini-3.1-flash-image'));
         $this->assertSame(['1K'], $registry->qualities('gemini-3.1-flash-lite-image'));
@@ -187,7 +188,22 @@ class ModelRegistryTest extends TestCase
     #[Test]
     public function a_default_model_that_is_not_configured_falls_back_to_the_first_one()
     {
-        $this->assertSame('gemini-3-pro-image', $this->registry(['default_model' => 'retired-model'])->defaultId());
+        $this->assertSame('gemini-nano-banana-3', $this->registry(['default_model' => 'retired-model'])->defaultId());
+    }
+
+    #[Test]
+    public function upscales_suggest_pro_unless_it_is_not_configured()
+    {
+        // Pro kept lettering intact in testing; Nano Banana 3 has not been compared.
+        $this->assertSame('gemini-3-pro-image', $this->registry()->upscaleId());
+
+        // A published config without the setting keeps the shipped suggestion.
+        $this->assertSame('gemini-3-pro-image', $this->registry(['upscale' => ['prompt' => 'Again, larger.']])->upscaleId());
+
+        $models = (require __DIR__.'/../../config/statamic-darkroom.php')['models'];
+        unset($models['gemini-3-pro-image']);
+
+        $this->assertSame('gemini-nano-banana-3', $this->registry(['models' => $models])->upscaleId());
     }
 
     #[Test]

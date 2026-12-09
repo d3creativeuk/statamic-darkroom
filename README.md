@@ -45,7 +45,7 @@ The **Spend** tab shows each user only the images they generated. To let someone
 
 | Control | What it does |
 |---|---|
-| Model | Nano Banana Pro, Nano Banana 3, Nano Banana 2.1, Nano Banana 2 or Nano Banana 2 Lite, with Google's description of the chosen one shown below the menu |
+| Model | Nano Banana 3 (the default), Nano Banana Pro, Nano Banana 2.1, Nano Banana 2 or Nano Banana 2 Lite, with Google's description of the chosen one shown below the menu. The page remembers the model you last used in that browser |
 | Aspect ratio | Auto, 1:1, 3:4, 4:3, 2:3, 3:2, 9:16, 16:9, 5:4, 4:5 or 21:9. Nano Banana 3 and 2.1 add the tall and panoramic 1:4, 4:1, 1:8 and 8:1. Auto lets the model choose |
 | Quality | 1K, 2K or 4K, with the pixel size shown where it is known. Nano Banana 2.1 and 2 also offer 0.5K. Lite produces 1K only, a limit of the model: Google refuses larger sizes for it |
 | File type | JPEG, WebP or PNG |
@@ -93,7 +93,7 @@ You choose the model and the target size, with the pixel size and the cost shown
 
 Two things to know:
 
-- **It is a redraw, not an enlargement.** The composition, subject and colours hold, but fine detail can shift, small lettering in particular. In testing, Nano Banana Pro kept text and detail intact where Nano Banana 2 altered some of it, so Pro is suggested by default.
+- **It is a redraw, not an enlargement.** The composition, subject and colours hold, but fine detail can shift, small lettering in particular. In testing, Nano Banana Pro kept text and detail intact where Nano Banana 2 altered some of it, so Pro is suggested first, even though Nano Banana 3 is the default for new images; Nano Banana 3 has not been compared yet. Change `upscale.model` to suggest another.
 - **0.5K is only offered on Nano Banana 2.1 and 2.** Pro and Lite accept the size but bill it as a 1K image and were no faster at it, so they offer 1K and up. Nano Banana 3 returns and bills a 1K image when asked for 0.5K. Google's documentation says 2.1 has no 0.5K, but it produced and billed one in testing.
 
 The system instruction is not sent with an upscale. The image already carries the style.
@@ -210,7 +210,7 @@ A published config keeps its own `models` list, which replaces the shipped one w
 | Key | Default | Purpose |
 |---|---|---|
 | `api_key` | `GEMINI_API_KEY` | Your Google API key |
-| `default_model` | `gemini-3-pro-image` | The model selected on first visit. Also `DARKROOM_MODEL` |
+| `default_model` | `gemini-nano-banana-3` | The model selected on first visit. After that, each browser remembers the last one used. Also `DARKROOM_MODEL` |
 | `models` | five models | Each model's label, description, qualities with prices, the price of an image sent with the prompt, the thinking rate per million tokens, aspect ratios and how it takes a system instruction. Add or retire a model here |
 | `batch.max` | `4` | Largest batch allowed |
 | `batch.max_in_flight` | `3` | How many generations one person can have running at once. Each keeps a PHP worker busy until Google answers (see [How generation runs](#how-generation-runs)). `1` allows one at a time. Also `DARKROOM_MAX_IN_FLIGHT` |
@@ -228,6 +228,7 @@ A published config keeps its own `models` list, which replaces the shipped one w
 | `revise.remember_days` | `50` | Conversations older than this start fresh instead of being carried on |
 | `revise.history.save` | `true` | Save the original and earlier rounds of a revised image beside it when it is saved. Also `DARKROOM_SAVE_REVISION_HISTORY` |
 | `revise.history.folder` | `revisions` | The folder they are saved in, inside the saved image's folder |
+| `upscale.model` | `gemini-3-pro-image` | The model the Upscale dialog suggests first. Also `DARKROOM_UPSCALE_MODEL` |
 | `upscale.prompt` | see config | The instruction sent with an image when upscaling it |
 | `alt_text.model` | `gemini-3.5-flash-lite` | The text model that writes alt text. Also `DARKROOM_ALT_TEXT_MODEL` |
 | `alt_text.prompt` | see config | What that model is asked to write |

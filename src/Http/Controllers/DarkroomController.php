@@ -80,6 +80,7 @@ class DarkroomController extends CpController
             'pickContainers' => $destinations->forPicking($user),
             'defaults' => [
                 'model' => $models->defaultId(),
+                'upscaleModel' => $models->upscaleId(),
                 'aspectRatio' => $config['defaults']['aspect_ratio'] ?? '16:9',
                 'quality' => $config['defaults']['quality'] ?? '2K',
                 'fileType' => $config['defaults']['file_type'] ?? 'jpg',

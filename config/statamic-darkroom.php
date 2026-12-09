@@ -165,20 +165,9 @@ return [
     |
     */
 
-    'default_model' => env('DARKROOM_MODEL', 'gemini-3-pro-image'),
+    'default_model' => env('DARKROOM_MODEL', 'gemini-nano-banana-3'),
 
     'models' => [
-
-        'gemini-3-pro-image' => [
-            'label' => 'Nano Banana Pro',
-            'description' => 'State-of-the-art image generation and editing model.',
-            'qualities' => ['1K' => 0.134, '2K' => 0.134, '4K' => 0.24],
-            'input_image_price' => 0.0011,
-            'thinking_per_million' => 12.00,
-            'aspect_ratios' => $aspectRatios,
-            'system_instruction' => 'native',
-            'dimensions' => $dimensions,
-        ],
 
         'gemini-nano-banana-3' => [
             'label' => 'Nano Banana 3',
@@ -189,6 +178,17 @@ return [
             'aspect_ratios' => [...$aspectRatios, ...$panoramicRatios],
             'system_instruction' => 'native',
             'dimensions' => $nanoBanana3Dimensions,
+        ],
+
+        'gemini-3-pro-image' => [
+            'label' => 'Nano Banana Pro',
+            'description' => 'State-of-the-art image generation and editing model.',
+            'qualities' => ['1K' => 0.134, '2K' => 0.134, '4K' => 0.24],
+            'input_image_price' => 0.0011,
+            'thinking_per_million' => 12.00,
+            'aspect_ratios' => $aspectRatios,
+            'system_instruction' => 'native',
+            'dimensions' => $dimensions,
         ],
 
         'gemini-nano-banana-2.1' => [
@@ -409,6 +409,12 @@ return [
     */
 
     'upscale' => [
+        // Suggested first in the Upscale dialog. Nano Banana Pro kept
+        // lettering intact in testing where Nano Banana 2 changed it, and
+        // Nano Banana 3 has not been compared, so Pro stays the suggestion
+        // even though it is not the default for new images.
+        'model' => env('DARKROOM_UPSCALE_MODEL', 'gemini-3-pro-image'),
+
         'prompt' => 'Reproduce this exact image at a higher resolution. Keep the composition, subject, colours, textures, lettering and every detail identical. Do not add, remove, move or restyle anything.',
     ],
 
