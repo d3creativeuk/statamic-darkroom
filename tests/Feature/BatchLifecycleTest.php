@@ -79,7 +79,27 @@ class BatchLifecycleTest extends TestCase
             }
         }
 
-        Http::assertSentCount(12);
+        Http::assertSentCount(15);
+    }
+
+    #[Test]
+    public function nano_banana_3_is_sent_at_4k_and_refused_at_0_5k_and_8k()
+    {
+        Http::fake(['*' => Http::response($this->interactionsResponse())]);
+
+        $this->generate(['model' => 'gemini-nano-banana-3', 'quality' => '4K', 'aspect_ratio' => '8:1']);
+
+        Http::assertSent(fn (Request $request) => $request['model'] === 'gemini-nano-banana-3'
+            && $request['response_format']['image_size'] === '4K'
+            && $request['response_format']['aspect_ratio'] === '8:1');
+
+        foreach (['512' => '0.5K', '8K' => '8K'] as $quality => $label) {
+            $this->postJson(cp_route('darkroom.batches.store'), $this->generatePayload(['model' => 'gemini-nano-banana-3', 'quality' => (string) $quality, 'aspect_ratio' => '16:9']))
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.quality.0', "Nano Banana 3 cannot produce {$label} images.");
+        }
+
+        Http::assertSentCount(1);
     }
 
     #[Test]

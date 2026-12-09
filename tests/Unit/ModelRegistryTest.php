@@ -74,6 +74,36 @@ class ModelRegistryTest extends TestCase
     }
 
     #[Test]
+    public function nano_banana_3_has_its_own_sizes_and_no_0_5k_or_8k()
+    {
+        $registry = $this->registry();
+
+        $this->assertSame(
+            ['auto', '1:1', '3:4', '4:3', '2:3', '3:2', '9:16', '16:9', '5:4', '4:5', '21:9', '1:4', '4:1', '1:8', '8:1'],
+            $registry->aspectRatios('gemini-nano-banana-3'),
+        );
+        // It bills "512" as 1K, and 8K waits until Darkroom handles images that large.
+        $this->assertSame(['1K', '2K', '4K'], $registry->qualities('gemini-nano-banana-3'));
+        $this->assertSame('native', $registry->instructionMode('gemini-nano-banana-3'));
+
+        // Measured on 9 December 2026. Not the shared table, and 2K and 4K
+        // are not multiples of 1K, so every size comes from its own table.
+        $this->assertSame([1344, 756], $registry->dimensions('gemini-nano-banana-3', '16:9', '1K'));
+        $this->assertSame([1120, 895], $registry->dimensions('gemini-nano-banana-3', '5:4', '1K'));
+        $this->assertSame([2336, 1752], $registry->dimensions('gemini-nano-banana-3', '4:3', '2K'));
+        $this->assertSame([1530, 2720], $registry->dimensions('gemini-nano-banana-3', '9:16', '2K'));
+        $this->assertSame([6122, 2624], $registry->dimensions('gemini-nano-banana-3', '21:9', '4K'));
+        $this->assertSame([1408, 11264], $registry->dimensions('gemini-nano-banana-3', '1:8', '4K'));
+
+        // The same prices as 2.1.
+        $this->assertSame(0.0336, $registry->price('gemini-nano-banana-3', '1K'));
+        $this->assertSame(0.0504, $registry->price('gemini-nano-banana-3', '2K'));
+        $this->assertSame(0.113, $registry->price('gemini-nano-banana-3', '4K'));
+        $this->assertNull($registry->price('gemini-nano-banana-3', '512'));
+        $this->assertSame(0.00168, $registry->inputImagePrice('gemini-nano-banana-3'));
+    }
+
+    #[Test]
     public function each_model_has_a_description()
     {
         $registry = $this->registry();
@@ -107,9 +137,11 @@ class ModelRegistryTest extends TestCase
         $registry = $this->registry();
 
         // Measured from real responses: Pro and Lite bill 0.5K as a 1K image
-        // and are no faster at it, so they do not offer it.
+        // and are no faster at it, and Nano Banana 3 returns a 1K image for
+        // it, so they do not offer it.
         $this->assertNull($registry->price('gemini-3-pro-image', '512'));
         $this->assertNull($registry->price('gemini-3.1-flash-lite-image', '512'));
+        $this->assertNull($registry->price('gemini-nano-banana-3', '512'));
         $this->assertSame(0.045, $registry->price('gemini-3.1-flash-image', '512'));
         $this->assertLessThan($registry->price('gemini-3.1-flash-image', '1K'), $registry->price('gemini-3.1-flash-image', '512'));
     }

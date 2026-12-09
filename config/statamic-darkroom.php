@@ -4,13 +4,14 @@
 // order the menu shows them. "auto" sends no ratio and lets the model choose.
 $aspectRatios = ['auto', '1:1', '3:4', '4:3', '2:3', '3:2', '9:16', '16:9', '5:4', '4:5', '21:9'];
 
-// The tall and panoramic ratios Nano Banana 2.1 adds.
+// The tall and panoramic ratios Nano Banana 2.1 and 3 add.
 $panoramicRatios = ['1:4', '4:1', '1:8', '8:1'];
 
 // Pixel sizes Google returns, measured from real responses. 2K and 4K are
 // exact multiples of 1K. 0.5K is not a clean half (it is rounded to steps of
 // 16 pixels), so it has its own table. The same sizes came back from every
-// model; the panoramic ratios were measured on Nano Banana 2.1.
+// model before Nano Banana 3; the panoramic ratios were measured on Nano
+// Banana 2.1.
 $dimensions = [
     '512' => [
         '1:1' => [512, 512],
@@ -43,6 +44,60 @@ $dimensions = [
         '4:1' => [2064, 512],
         '1:8' => [352, 2928],
         '8:1' => [2928, 352],
+    ],
+];
+
+// Nano Banana 3 keeps to no grid: its sizes are not the table above, and 2K
+// and 4K are not exact multiples of its 1K (4:3 is 1152 x 864 at 1K but
+// 2336 x 1752 at 2K). Every size here was measured on 9 December 2026.
+$nanoBanana3Dimensions = [
+    '1K' => [
+        '1:1' => [1024, 1024],
+        '3:4' => [864, 1152],
+        '4:3' => [1152, 864],
+        '2:3' => [832, 1248],
+        '3:2' => [1248, 832],
+        '9:16' => [756, 1344],
+        '16:9' => [1344, 756],
+        '5:4' => [1120, 895],
+        '4:5' => [895, 1120],
+        '21:9' => [1493, 640],
+        '1:4' => [512, 2048],
+        '4:1' => [2048, 512],
+        '1:8' => [352, 2816],
+        '8:1' => [2816, 352],
+    ],
+    '2K' => [
+        '1:1' => [2048, 2048],
+        '3:4' => [1752, 2336],
+        '4:3' => [2336, 1752],
+        '2:3' => [1664, 2496],
+        '3:2' => [2496, 1664],
+        '9:16' => [1530, 2720],
+        '16:9' => [2720, 1530],
+        '5:4' => [2272, 1817],
+        '4:5' => [1817, 2272],
+        '21:9' => [3061, 1312],
+        '1:4' => [1024, 4096],
+        '4:1' => [4096, 1024],
+        '1:8' => [704, 5632],
+        '8:1' => [5632, 704],
+    ],
+    '4K' => [
+        '1:1' => [4096, 4096],
+        '3:4' => [3504, 4672],
+        '4:3' => [4672, 3504],
+        '2:3' => [3328, 4992],
+        '3:2' => [4992, 3328],
+        '9:16' => [3060, 5440],
+        '16:9' => [5440, 3060],
+        '5:4' => [4544, 3634],
+        '4:5' => [3634, 4544],
+        '21:9' => [6122, 2624],
+        '1:4' => [2048, 8192],
+        '4:1' => [8192, 2048],
+        '1:8' => [1408, 11264],
+        '8:1' => [11264, 1408],
     ],
 ];
 
@@ -94,6 +149,11 @@ return [
     | bill it as 1K and were no faster at it (Pro about 20s, Lite about 3s at
     | either size), so it is only offered where it saves money. Google's docs
     | say 2.1 has no 0.5K; it accepted it and billed 747 tokens, as 2 does.
+    | Nano Banana 3 accepts "512" too but returns and bills a 1K image.
+    |
+    | Nano Banana 3 also offers 8K ($0.3402). It is left out until saving,
+    | previews and PNG conversion have been checked at that size: an 8K
+    | image is about 67 megapixels, around 270 MB to decode.
     |
     */
 
@@ -109,6 +169,16 @@ return [
             'aspect_ratios' => $aspectRatios,
             'system_instruction' => 'native',
             'dimensions' => $dimensions,
+        ],
+
+        'gemini-nano-banana-3' => [
+            'label' => 'Nano Banana 3',
+            'description' => 'Image generation and editing model with native alpha transparency, layer decomposition, and object segmentation.',
+            'qualities' => ['1K' => 0.0336, '2K' => 0.0504, '4K' => 0.113],
+            'input_image_price' => 0.00168,
+            'aspect_ratios' => [...$aspectRatios, ...$panoramicRatios],
+            'system_instruction' => 'native',
+            'dimensions' => $nanoBanana3Dimensions,
         ],
 
         'gemini-nano-banana-2.1' => [

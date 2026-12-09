@@ -6,6 +6,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases are git-tag driven
 (`composer.json` carries no `version` field).
 
+## [Unreleased]
+
+### Added
+
+- **Nano Banana 3** (`gemini-nano-banana-3`), released by Google on 8 December 2026. It costs the same as Nano Banana 2.1 ($0.0336 at 1K, $0.0504 at 2K, $0.113 at 4K, about $0.0017 per image sent with the prompt), takes the tall and panoramic ratios, honours system instructions and remembers earlier revision rounds. It is listed after Nano Banana Pro, which stays the default. Its pixel sizes differ from the other models' and were measured at every ratio and size. 0.5K is not offered (it returns and bills a 1K image), and neither is its new 8K size yet. Sites that have published the config need to copy its entry into their `models` to see it.
+
 ## [1.4.1] - 2026-12-09
 
 ### Changed
