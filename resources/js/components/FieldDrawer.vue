@@ -312,7 +312,7 @@ function closed() {
 </script>
 
 <template>
-    <Stack v-model:open="open" :title="__('Darkroom')" icon="ai-sparks" @closed="closed">
+    <Stack v-model:open="open" size="half" :title="__('Darkroom')" icon="ai-sparks" @closed="closed">
         <div class="dr-drawer">
             <Alert
                 v-if="!settings.configured"
@@ -373,8 +373,8 @@ function closed() {
                 />
 
                 <div class="dr-drawer-generate">
-                    <Description v-if="busyNote">{{ busyNote }}</Description>
-                    <Description v-else-if="costNote">{{ costNote }}</Description>
+                    <Description v-if="busyNote" class="dr-drawer-note">{{ busyNote }}</Description>
+                    <Description v-else-if="costNote" class="dr-drawer-note">{{ costNote }}</Description>
                     <Button variant="primary" :loading="submitting" :disabled="!canGenerate" @click="submit">
                         {{ generateLabel }}
                     </Button>
@@ -440,6 +440,19 @@ function closed() {
     justify-content: flex-end;
     gap: 1rem;
     margin-top: 1.25rem;
+}
+
+/* As on the page: the note takes whatever the button leaves, so the two
+   share a row and the text only wraps under the button when space is short. */
+.dr-drawer-note {
+    flex: 1 1 16rem;
+    min-width: 0;
+    text-align: left;
+}
+
+.dr-drawer-generate > :last-child {
+    flex: none;
+    margin-left: auto;
 }
 
 /* Files are being dragged over the card: dropping them adds references. */
