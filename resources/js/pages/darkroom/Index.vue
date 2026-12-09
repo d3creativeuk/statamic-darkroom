@@ -1035,8 +1035,8 @@ const suggestedPromptName = computed(() => form.prompt.trim().split(/\s+/).slice
                     />
 
                     <div class="dr-generate">
-                        <Description v-if="fullNote">{{ fullNote }}</Description>
-                        <Description v-else-if="costNote">{{ costNote }}</Description>
+                        <Description v-if="fullNote" class="dr-generate-note">{{ fullNote }}</Description>
+                        <Description v-else-if="costNote" class="dr-generate-note">{{ costNote }}</Description>
                         <Button variant="primary" :loading="submitting" :disabled="!canGenerate" @click="submit">
                             {{ generateLabel }}
                         </Button>
@@ -1291,5 +1291,18 @@ const suggestedPromptName = computed(() => form.prompt.trim().split(/\s+/).slice
     justify-content: flex-end;
     gap: 1rem;
     margin-top: 1.25rem;
+}
+
+/* The note takes whatever the button leaves, so the two share a row and the
+   text only wraps under the button on a narrow screen. */
+.dr-generate-note {
+    flex: 1 1 16rem;
+    min-width: 0;
+    text-align: left;
+}
+
+.dr-generate > :last-child {
+    flex: none;
+    margin-left: auto;
 }
 </style>
