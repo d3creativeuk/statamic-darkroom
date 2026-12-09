@@ -6,6 +6,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases are git-tag driven
 (`composer.json` carries no `version` field).
 
+## [Unreleased]
+
+### Changed
+
+- **The prompt box clears after Generate**, ready for the next prompt. The prompt it sent stays above its images. Model, size, folder, system instruction and reference images are kept, and if the request fails the text stays so it can be fixed and sent again.
+
 ## [1.4.0] - 2026-11-18
 
 ### Added

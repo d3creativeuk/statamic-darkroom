@@ -327,13 +327,15 @@ async function submit() {
 
     submitting.value = true;
 
+    const sent = form.prompt;
+
     try {
         // An instruction edited but not saved would otherwise be sent as its
         // old text, so it is saved first.
         await instructionsPanel.value?.flush();
 
         await generate({
-            prompt: form.prompt,
+            prompt: sent,
             model: form.model,
             quality: form.quality,
             aspect_ratio: form.aspectRatio,
@@ -344,6 +346,15 @@ async function submit() {
             instruction: form.instruction,
             references: references.ids.value,
         });
+
+        // The box is emptied for the next prompt; this one stays above its
+        // images. Text typed while the request was on its way is left alone.
+        // A loaded saved prompt is let go too, so Update cannot overwrite it
+        // with whatever is typed next. Settings and references are kept.
+        if (form.prompt === sent) {
+            form.prompt = '';
+            loadedPrompt.value = null;
+        }
     } catch (e) {
         // A reference kept on the server for a day can expire while the
         // page is open. Those are taken out so the rest can be sent again.
