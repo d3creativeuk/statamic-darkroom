@@ -106,6 +106,13 @@ class Destinations
             'max_files' => 1,
         ]))->fieldtype()->preload();
 
+        // Newest first, so what Darkroom has just saved is at the top, unless
+        // the container sets an order of its own. Statamic's default is
+        // filename A to Z, and its grid view has no way to change that.
+        if (! ($container->fileData()['sort_by'] ?? null)) {
+            $overrides += ['sort_field' => 'last_modified', 'sort_direction' => 'desc'];
+        }
+
         return [
             'handle' => $container->handle(),
             'title' => $container->title(),

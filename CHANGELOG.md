@@ -16,6 +16,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Fixed
 
+- **The folder and reference pickers list the newest images first.** They showed the container's files A to Z, Statamic's default, so what had just been saved was buried. A container whose `sort_by` is set in its YAML keeps that order.
 - **Revise rounds can be named and given alt text before saving.** **Save…** in the Revise panel went straight to the folder picker with the suggested filename and no alt text. It now opens the filename, file type and alt text under the round, with **Write** to suggest the alt text, as on an image's card.
 
 ## [1.4.1] - 2026-12-09

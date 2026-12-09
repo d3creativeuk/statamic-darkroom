@@ -192,6 +192,27 @@ class PageTest extends TestCase
     }
 
     #[Test]
+    public function the_pickers_list_the_newest_images_first_unless_the_container_sets_an_order()
+    {
+        $this->container('assets');
+        $this->container('archive')->sortField('title')->sortDirection('asc')->save();
+
+        $this->actingAs($this->userWith(['use darkroom', 'view assets assets', 'upload assets assets', 'view archive assets', 'upload archive assets']));
+
+        $this->page()->assertOk()->assertInertia(function (AssertableInertia $page) {
+            foreach (['containers', 'pickContainers'] as $list) {
+                $page->where($list, function ($containers) {
+                    $sorts = collect($containers)->mapWithKeys(fn ($container) => [
+                        $container['handle'] => [$container['browser']['sort_field'], $container['browser']['sort_direction']],
+                    ]);
+
+                    return $sorts->get('assets') === ['last_modified', 'desc'] && $sorts->get('archive') === ['title', 'asc'];
+                });
+            }
+        });
+    }
+
+    #[Test]
     public function a_user_without_the_permission_is_turned_away()
     {
         $this->container();
