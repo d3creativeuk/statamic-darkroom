@@ -192,18 +192,16 @@ class ModelRegistryTest extends TestCase
     }
 
     #[Test]
-    public function upscales_suggest_pro_unless_it_is_not_configured()
+    public function upscales_suggest_the_default_model_unless_another_is_set()
     {
-        // Pro kept lettering intact in testing; Nano Banana 3 has not been compared.
-        $this->assertSame('gemini-3-pro-image', $this->registry()->upscaleId());
+        // Nano Banana 3 matched Pro's lettering in testing at about 60% of the price.
+        $this->assertSame('gemini-nano-banana-3', $this->registry()->upscaleId());
+        $this->assertSame('gemini-nano-banana-3', $this->registry(['upscale' => ['prompt' => 'Again, larger.']])->upscaleId());
 
-        // A published config without the setting keeps the shipped suggestion.
-        $this->assertSame('gemini-3-pro-image', $this->registry(['upscale' => ['prompt' => 'Again, larger.']])->upscaleId());
+        $this->assertSame('gemini-3-pro-image', $this->registry(['upscale' => ['model' => 'gemini-3-pro-image']])->upscaleId());
 
-        $models = (require __DIR__.'/../../config/statamic-darkroom.php')['models'];
-        unset($models['gemini-3-pro-image']);
-
-        $this->assertSame('gemini-nano-banana-3', $this->registry(['models' => $models])->upscaleId());
+        // A retired model falls back to the default.
+        $this->assertSame('gemini-nano-banana-3', $this->registry(['upscale' => ['model' => 'retired-model']])->upscaleId());
     }
 
     #[Test]

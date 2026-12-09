@@ -282,7 +282,7 @@ const referenceCount = computed(() => references.list.value.length);
 const costNote = computed(() => {
     const note = listPriceNote.value;
 
-    return note === null ? null : `${note} ${__('Thinking is billed on top, usually under a cent an image, and shows in Spend.')}`;
+    return note === null ? null : `${note} ${__('Thinking is billed on top, usually under a cent for a new image, and shows in Spend.')}`;
 });
 
 const listPriceNote = computed(() => {

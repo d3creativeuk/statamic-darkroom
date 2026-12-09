@@ -52,7 +52,7 @@ The **Spend** tab shows each user only the images they generated. To let someone
 | Batch size | 1 to 4 images from the same prompt. Always starts at 1 |
 | Reference images | Up to 14 images for the model to work from: a style, a product, a person. Optional |
 
-The estimated cost is shown next to the Generate button before you spend anything. It is the list price of the images and anything sent with them. The model's thinking is billed on top, usually under a cent an image; it varies too much to estimate, so it is counted in Spend instead (see [Prices](#prices)).
+The estimated cost is shown next to the Generate button before you spend anything. It is the list price of the images and anything sent with them. The model's thinking is billed on top, usually under a cent for a new image and more for an upscale; it varies too much to estimate, so it is counted in Spend instead (see [Prices](#prices)).
 
 You don't have to wait for one generation to finish before starting the next. Once a prompt is sent the box clears, ready for the next one; the prompt it sent is shown above its images, and your settings and reference images stay as they were. Write the next prompt and press Generate again, and the new images appear above the ones still on their way. Up to three generations can run at once per person, counting upscales and revision rounds; at that point the button waits until one finishes. Sites can change the number with `batch.max_in_flight`.
 
@@ -93,7 +93,7 @@ You choose the model and the target size, with the pixel size and the cost shown
 
 Two things to know:
 
-- **It is a redraw, not an enlargement.** The composition, subject and colours hold, but fine detail can shift, small lettering in particular. In testing, Nano Banana Pro kept text and detail intact where Nano Banana 2 altered some of it, so Pro is suggested first, even though Nano Banana 3 is the default for new images; Nano Banana 3 has not been compared yet. Change `upscale.model` to suggest another.
+- **It is a redraw, not an enlargement.** The composition, subject and colours hold, but fine detail can shift, small lettering in particular. In testing, Nano Banana Pro kept text and detail intact where Nano Banana 2 altered some of it. Nano Banana 3 matched Pro character for character on a menu with type down to 12px, at about 60% of the price, so the default model is suggested first. Set `upscale.model` to suggest another, such as Pro.
 - **0.5K is only offered on Nano Banana 2.1 and 2.** Pro and Lite accept the size but bill it as a 1K image and were no faster at it, so they offer 1K and up. Nano Banana 3 returns and bills a 1K image when asked for 0.5K. Google's documentation says 2.1 has no 0.5K, but it produced and billed one in testing.
 
 The system instruction is not sent with an upscale. The image already carries the style.
@@ -193,7 +193,7 @@ Each image sent with the prompt is billed as well: a reference image, or the ima
 
 Nano Banana 3 can also make 8K images, at $0.3402 each. Darkroom does not offer that size yet: an 8K image is about 67 megapixels, and saving, previews and PNG conversion have not been checked with images that large.
 
-Every image is also billed for the model's thinking before it draws, at Google's text and thinking rate per million tokens: $12 on Nano Banana Pro, $7.50 on Nano Banana 3 and 2.1, $3 on Nano Banana 2 and $1.50 on Lite. How much a model thinks varies from image to image. Nano Banana 3 used between 360 and 1,256 tokens in testing, typically about 690, which is about half a cent: 15% on top of a 1K image, 10% at 2K and 5% at 4K. Google returns the count with each image, so Spend includes the real figure. The estimate beside Generate leaves it out and says so.
+Every image is also billed for the model's thinking before it draws, at Google's text and thinking rate per million tokens: $12 on Nano Banana Pro, $7.50 on Nano Banana 3 and 2.1, $3 on Nano Banana 2 and $1.50 on Lite. How much a model thinks varies from image to image. Nano Banana 3 used between 360 and 1,256 tokens for a new image in testing, typically about 690, which is about half a cent: 15% on top of a 1K image, 10% at 2K and 5% at 4K. An upscale thinks much harder: a 2K upscale used 4,183 tokens, about 3 cents, more than half the price of the image itself. Google returns the count with each image, so Spend includes the real figure. The estimate beside Generate leaves it out and says so.
 
 A batch costs the price of one image, plus its reference images, multiplied by the batch size. An upscale costs the price of one image at the size you upscale to, plus the image it is given. The figure shown in the Control Panel is an estimate from these numbers, not a bill.
 
@@ -228,7 +228,7 @@ A published config keeps its own `models` list, which replaces the shipped one w
 | `revise.remember_days` | `50` | Conversations older than this start fresh instead of being carried on |
 | `revise.history.save` | `true` | Save the original and earlier rounds of a revised image beside it when it is saved. Also `DARKROOM_SAVE_REVISION_HISTORY` |
 | `revise.history.folder` | `revisions` | The folder they are saved in, inside the saved image's folder |
-| `upscale.model` | `gemini-3-pro-image` | The model the Upscale dialog suggests first. Also `DARKROOM_UPSCALE_MODEL` |
+| `upscale.model` | the default model | The model the Upscale dialog suggests first. Also `DARKROOM_UPSCALE_MODEL` |
 | `upscale.prompt` | see config | The instruction sent with an image when upscaling it |
 | `alt_text.model` | `gemini-3.5-flash-lite` | The text model that writes alt text. Also `DARKROOM_ALT_TEXT_MODEL` |
 | `alt_text.prompt` | see config | What that model is asked to write |

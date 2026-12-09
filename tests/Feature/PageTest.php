@@ -27,7 +27,7 @@ class PageTest extends TestCase
             ->component('darkroom/Index')
             ->where('configured', true)
             ->where('defaults.model', 'gemini-nano-banana-3')
-            ->where('defaults.upscaleModel', 'gemini-3-pro-image')
+            ->where('defaults.upscaleModel', 'gemini-nano-banana-3')
             ->where('defaults.aspectRatio', '16:9')
             ->where('defaults.quality', '2K')
             ->where('defaults.fileType', 'jpg')

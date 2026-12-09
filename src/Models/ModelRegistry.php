@@ -142,12 +142,11 @@ class ModelRegistry
 
     /**
      * The model the Upscale dialog suggests first: upscale.model when it is
-     * configured, otherwise the default. A published config without the
-     * setting keeps the shipped suggestion if that model is configured.
+     * set to a configured model, otherwise the default.
      */
     public function upscaleId(): string
     {
-        $id = $this->config['upscale']['model'] ?? self::shipped()['upscale']['model'] ?? null;
+        $id = $this->config['upscale']['model'] ?? null;
 
         return is_string($id) && $this->has($id) ? $id : $this->defaultId();
     }

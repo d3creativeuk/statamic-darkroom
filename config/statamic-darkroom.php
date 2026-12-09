@@ -147,9 +147,9 @@ return [
     | "thinking_per_million" is Google's "text and thinking" output rate in USD
     | per million tokens, unlike the per-image prices above. Every image also
     | bills the model's thinking, and how much varies from image to image
-    | (Nano Banana 3 used 360 to 1,256 tokens, about half a cent), so it is
-    | priced from the count in each response and added to Spend, never to
-    | the estimate. A config published before this setting existed gets the
+    | (Nano Banana 3 used 360 to 1,256 tokens for a new image, about half a
+    | cent, and 4,183 for a 2K upscale, about 3 cents), so it is priced from
+    | the count in each response and added to Spend, never to the estimate. A config published before this setting existed gets the
     | shipped rate.
     |
     | "512" is the 0.5K size, for quick drafts. The API accepts it on every
@@ -409,11 +409,13 @@ return [
     */
 
     'upscale' => [
-        // Suggested first in the Upscale dialog. Nano Banana Pro kept
-        // lettering intact in testing where Nano Banana 2 changed it, and
-        // Nano Banana 3 has not been compared, so Pro stays the suggestion
-        // even though it is not the default for new images.
-        'model' => env('DARKROOM_UPSCALE_MODEL', 'gemini-3-pro-image'),
+        // Suggested first in the Upscale dialog; null suggests the default
+        // model. Nano Banana Pro kept lettering intact where Nano Banana 2
+        // changed it, and on 9 December 2026 Nano Banana 3 matched Pro
+        // character for character (down to 12px type) at about 60% of the
+        // price, so the default is suggested. Upscales think much harder
+        // than new images: 4,183 tokens, about $0.03, on Nano Banana 3.
+        'model' => env('DARKROOM_UPSCALE_MODEL'),
 
         'prompt' => 'Reproduce this exact image at a higher resolution. Keep the composition, subject, colours, textures, lettering and every detail identical. Do not add, remove, move or restyle anything.',
     ],

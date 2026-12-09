@@ -87,7 +87,7 @@ function confirm() {
                     ? __('This image is :size. The model redraws it at the larger size you choose.', { size: qualityLabel(source.quality) })
                     : __('The model redraws this image at the larger size you choose.')
             }}
-            {{ __('The composition stays the same, but fine detail such as small lettering can change. Nano Banana Pro is the most faithful.') }}
+            {{ __('The composition stays the same, but fine detail such as small lettering can change. Nano Banana 3 and Pro were the most faithful in testing.') }}
         </Description>
 
         <div class="dr-upscale-fields">
@@ -102,6 +102,7 @@ function confirm() {
 
         <Description>
             {{ __('The result appears as a new image to preview and save. The original is left as it is.') }}
+            {{ __('The price does not include the model’s thinking, which runs higher for an upscale than for a new image (about 3 cents on Nano Banana 3) and shows in Spend.') }}
         </Description>
 
         <template #footer>
